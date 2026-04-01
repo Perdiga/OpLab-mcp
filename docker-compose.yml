@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  oplab-mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: oplab-mcp
+    environment:
+      - OPLAB_ACCESS_TOKEN=${OPLAB_ACCESS_TOKEN}
+      - SERVER_MODE=${SERVER_MODE:-http}
+      - SERVER_PORT=${SERVER_PORT:-8000}
+      - SERVER_HOST=${SERVER_HOST:-0.0.0.0}
+    ports:
+      - "${SERVER_PORT:-8000}:8000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/mcp || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - mcp-network
+
+  # Modo stdio (opcional, descomente se precisar)
+  # oplab-mcp-stdio:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile
+  #   container_name: oplab-mcp-stdio
+  #   environment:
+  #     - OPLAB_ACCESS_TOKEN=${OPLAB_ACCESS_TOKEN}
+  #     - SERVER_MODE=stdio
+  #   stdin_open: true
+  #   tty: true
+  #   restart: unless-stopped
+  #   networks:
+  #     - mcp-network
+
+networks:
+  mcp-network:
+    driver: bridge
